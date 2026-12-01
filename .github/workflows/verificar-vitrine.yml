@@ -1,0 +1,34 @@
+name: Conferir a vitrine pública
+on:
+  push:
+    branches: [validacao/perfil-publico]
+permissions:
+  contents: read
+jobs:
+  conferir:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Conferir fixados e links pelo GitHub CLI
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git --version
+          gh --version
+          git diff --check origin/main...HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na verificação do diff.' }
+          $consulta = 'query { user(login: "zago-jp") { login bio pinnedItems(first: 6, types: REPOSITORY) { nodes { ... on Repository { nameWithOwner } } } socialAccounts(first: 10) { nodes { provider url } } } }'
+          $perfil = (gh api graphql -f "query=$consulta" | ConvertFrom-Json).data.user
+          if ($perfil.login -ne 'zago-jp') { throw 'Perfil não localizado.' }
+          Write-Output ('Fixados=' + ($perfil.pinnedItems.nodes.nameWithOwner -join ','))
+          Write-Output ('BioMencionaEstagio=' + ($perfil.bio -match 'estágio|estagio'))
+          Write-Output ('LinkedInCadastrado=' + [bool]($perfil.socialAccounts.nodes | Where-Object { $_.provider -eq 'LINKEDIN' -or $_.url -match '^https://([a-z]+\.)?linkedin\.com/in/' }))
+          $links = [regex]::Matches((Get-Content README.md -Raw), '\]\((https://github\.com/[^)]+)\)')
+          foreach ($link in $links) {
+            $resposta = Invoke-WebRequest -Uri $link.Groups[1].Value -Method Head -MaximumRedirection 5
+            if ($resposta.StatusCode -ne 200) { throw 'Destino do perfil indisponível.' }
+          }
+          Write-Output ('LinksValidos=' + $links.Count)
