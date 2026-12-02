@@ -10,7 +10,7 @@ Estudo Ciência da Computação na Universidade Federal de Mato Grosso (UFMT) e 
 ## Tecnologias
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=js,ts,nodejs,express,nestjs,sqlite" height="54" alt="JavaScript, TypeScript, Node.js, Express, NestJS e SQLite" />
+  <img src="https://skillicons.dev/icons?i=js,ts,nodejs,express,nestjs,sqlite" width="370" height="54" alt="JavaScript, TypeScript, Node.js, Express, NestJS e SQLite" />
   <br />
-  <img src="https://skillicons.dev/icons?i=java,spring,python,postgres,docker,git" height="54" alt="Java, Spring, Python, PostgreSQL, Docker e Git" />
+  <img src="https://skillicons.dev/icons?i=java,spring,python,postgres,docker,git" width="370" height="54" alt="Java, Spring, Python, PostgreSQL, Docker e Git" />
 </p>
